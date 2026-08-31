@@ -1,19 +1,12 @@
 "use client";
 
 import { ConversationItem } from "./ConversationItem";
-
-import {
-  useConversations,
-} from "@/hooks/useConversations";
+import { useConversations } from "@/hooks/useConversations";
+import type { Conversation } from "@/types/conversation";
 
 interface ConversationListProps {
-  selectedConversationId:
-    | string
-    | null;
-
-  onSelect: (
-    conversationId: string,
-  ) => void;
+  selectedConversationId: string | null;
+  onSelect: (conversation: Conversation) => void;
 }
 
 export function ConversationList({
@@ -24,7 +17,16 @@ export function ConversationList({
     conversations,
     loading,
     error,
-  } = useConversations();
+    markConversationAsRead,
+  } = useConversations(selectedConversationId);
+
+  const handleSelect = (conversation: Conversation) => {
+    // Immediately remove unread styling from the UI
+    markConversationAsRead(conversation.id);
+
+    // Pass the complete conversation to the parent
+    onSelect(conversation);
+  };
 
   if (loading) {
     return (
@@ -42,9 +44,7 @@ export function ConversationList({
     );
   }
 
-  if (
-    conversations.length === 0
-  ) {
+  if (conversations.length === 0) {
     return (
       <div className="p-4 text-sm text-muted-foreground">
         No conversations yet.
@@ -54,25 +54,19 @@ export function ConversationList({
 
   return (
     <div className="flex flex-col">
-      {conversations.map(
-        (conversation) => (
-          <ConversationItem
-            key={conversation.id}
-            conversation={
-              conversation
-            }
-            selected={
-              selectedConversationId ===
-              conversation.id
-            }
-            onClick={() =>
-              onSelect(
-                conversation.id,
-              )
-            }
-          />
-        ),
-      )}
+      {conversations.map((conversation) => (
+        <ConversationItem
+          key={conversation.id}
+          conversation={conversation}
+          selected={
+            selectedConversationId ===
+            conversation.id
+          }
+          onClick={() =>
+            handleSelect(conversation)
+          }
+        />
+      ))}
     </div>
   );
 }

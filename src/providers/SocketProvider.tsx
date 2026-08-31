@@ -10,6 +10,8 @@ import {
 
 import type { Socket } from "socket.io-client";
 
+import { useAuth } from "@/providers/AuthProvider";
+
 import {
   getSocket,
   connectSocket,
@@ -29,6 +31,8 @@ export function SocketProvider({
 }: {
   children: ReactNode;
 }) {
+  const { user, loading } = useAuth();
+
   const [socket] = useState(() => getSocket());
 
   const [connected, setConnected] =
@@ -81,8 +85,6 @@ export function SocketProvider({
       handleConnectError,
     );
 
-    connectSocket();
-
     return () => {
       socket.off(
         "connect",
@@ -98,10 +100,25 @@ export function SocketProvider({
         "connect_error",
         handleConnectError,
       );
-
-      disconnectSocket();
     };
   }, [socket]);
+
+  /**
+   * Connect / disconnect based on
+   * authentication state.
+   */
+  useEffect(() => {
+    if (loading) {
+      return;
+    }
+
+    if (!user) {
+      disconnectSocket();
+      return;
+    }
+
+    connectSocket();
+  }, [user, loading]);
 
   return (
     <SocketContext.Provider

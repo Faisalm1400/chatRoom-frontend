@@ -1,10 +1,6 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useRef,
-} from "react";
+import { useCallback, useEffect, useRef } from "react";
 
 import { useSocket } from "@/providers/SocketProvider";
 
@@ -66,15 +62,9 @@ export interface MessageReadData {
 
 interface MessageSocketHandlers {
   onNewMessage?: (message: Message) => void;
-  onMessageRead?: (
-    data: MessageReadData,
-  ) => void;
-  onMessageUpdated?: (
-    message: Message,
-  ) => void;
-  onMessageDeleted?: (
-    data: unknown,
-  ) => void;
+  onMessageRead?: (data: MessageReadData) => void;
+  onMessageUpdated?: (message: Message) => void;
+  onMessageDeleted?: (data: unknown) => void;
 }
 
 export function useMessageSocket(
@@ -88,10 +78,7 @@ export function useMessageSocket(
    * forcing socket listeners to be
    * recreated on every render.
    */
-  const handlersRef =
-    useRef<MessageSocketHandlers | undefined>(
-      handlers,
-    );
+  const handlersRef = useRef<MessageSocketHandlers | undefined>(handlers);
 
   useEffect(() => {
     handlersRef.current = handlers;
@@ -105,79 +92,49 @@ export function useMessageSocket(
       return;
     }
 
-    console.log(
-      "➡️ Joining conversation:",
-      conversationId,
-    );
+    console.log("➡️ Joining conversation:", conversationId);
 
     socket.emit(
       "conversation:join",
       {
         conversationId,
       },
-      (
-        response: JoinConversationResponse,
-      ) => {
-        console.log(
-          "⬅️ conversation:join response:",
-          response,
-        );
+      (response: JoinConversationResponse) => {
+        console.log("⬅️ conversation:join response:", response);
 
         if (!response.success) {
-          console.error(
-            "Failed to join conversation:",
-            response.message,
-          );
+          console.error("Failed to join conversation:", response.message);
         }
       },
     );
 
     return () => {
-      console.log(
-        "➡️ Leaving conversation:",
-        conversationId,
-      );
+      console.log("➡️ Leaving conversation:", conversationId);
 
-      socket.emit(
-        "conversation:leave",
-        {
-          conversationId,
-        },
-      );
+      socket.emit("conversation:leave", {
+        conversationId,
+      });
     };
-  }, [
-    socket,
-    connected,
-    conversationId,
-  ]);
+  }, [socket, connected, conversationId]);
 
   /**
    * Send message
    */
   const sendMessage = useCallback(
-    (
-      input: SendMessageInput,
-    ): Promise<MessageResponse> => {
+    (input: SendMessageInput): Promise<MessageResponse> => {
       return new Promise((resolve) => {
         if (!connected) {
           resolve({
             success: false,
-            message:
-              "Socket is not connected",
+            message: "Socket is not connected",
           });
 
           return;
         }
 
-        socket.emit(
-          "message:send",
-          input,
-          (
-            response: MessageResponse,
-          ) => {
-            resolve(response);
-          },
-        );
+        socket.emit("message:send", input, (response: MessageResponse) => {
+          resolve(response);
+        });
       });
     },
     [socket, connected],
@@ -187,15 +144,12 @@ export function useMessageSocket(
    * Mark message as read
    */
   const markAsRead = useCallback(
-    (
-      messageId: string,
-    ): Promise<ReadResponse> => {
+    (messageId: string): Promise<ReadResponse> => {
       return new Promise((resolve) => {
         if (!connected) {
           resolve({
             success: false,
-            message:
-              "Socket is not connected",
+            message: "Socket is not connected",
           });
 
           return;
@@ -204,20 +158,16 @@ export function useMessageSocket(
         if (!conversationId) {
           resolve({
             success: false,
-            message:
-              "Conversation ID is required",
+            message: "Conversation ID is required",
           });
 
           return;
         }
 
-        console.log(
-          "📖 Sending message:read:",
-          {
-            conversationId,
-            messageId,
-          },
-        );
+        console.log("📖 Sending message:read:", {
+          conversationId,
+          messageId,
+        });
 
         socket.emit(
           "message:read",
@@ -225,39 +175,27 @@ export function useMessageSocket(
             conversationId,
             messageId,
           },
-          (
-            response: ReadResponse,
-          ) => {
-            console.log(
-              "📖 message:read response:",
-              response,
-            );
+          (response: ReadResponse) => {
+            console.log("📖 message:read response:", response);
 
             resolve(response);
           },
         );
       });
     },
-    [
-      socket,
-      connected,
-      conversationId,
-    ],
+    [socket, connected, conversationId],
   );
 
   /**
    * Update message
    */
   const updateMessage = useCallback(
-    (
-      input: UpdateMessageInput,
-    ): Promise<MessageResponse> => {
+    (input: UpdateMessageInput): Promise<MessageResponse> => {
       return new Promise((resolve) => {
         if (!connected) {
           resolve({
             success: false,
-            message:
-              "Socket is not connected",
+            message: "Socket is not connected",
           });
 
           return;
@@ -266,8 +204,7 @@ export function useMessageSocket(
         if (!conversationId) {
           resolve({
             success: false,
-            message:
-              "Conversation ID is required",
+            message: "Conversation ID is required",
           });
 
           return;
@@ -279,34 +216,25 @@ export function useMessageSocket(
             conversationId,
             ...input,
           },
-          (
-            response: MessageResponse,
-          ) => {
+          (response: MessageResponse) => {
             resolve(response);
           },
         );
       });
     },
-    [
-      socket,
-      connected,
-      conversationId,
-    ],
+    [socket, connected, conversationId],
   );
 
   /**
    * Delete message
    */
   const deleteMessage = useCallback(
-    (
-      messageId: string,
-    ): Promise<MessageResponse> => {
+    (messageId: string): Promise<MessageResponse> => {
       return new Promise((resolve) => {
         if (!connected) {
           resolve({
             success: false,
-            message:
-              "Socket is not connected",
+            message: "Socket is not connected",
           });
 
           return;
@@ -315,8 +243,7 @@ export function useMessageSocket(
         if (!conversationId) {
           resolve({
             success: false,
-            message:
-              "Conversation ID is required",
+            message: "Conversation ID is required",
           });
 
           return;
@@ -328,19 +255,13 @@ export function useMessageSocket(
             conversationId,
             messageId,
           },
-          (
-            response: MessageResponse,
-          ) => {
+          (response: MessageResponse) => {
             resolve(response);
           },
         );
       });
     },
-    [
-      socket,
-      connected,
-      conversationId,
-    ],
+    [socket, connected, conversationId],
   );
 
   /**
@@ -355,125 +276,60 @@ export function useMessageSocket(
       return;
     }
 
-    const handleNewMessage = (
-      message: Message,
-    ) => {
-      console.log(
-        "🔥 message:new received:",
-        message,
-      );
+    const handleNewMessage = (message: Message) => {
+      console.log("🔥 message:new received:", message);
 
-      if (
-        message.conversationId !==
-        conversationId
-      ) {
+      if (message.conversationId !== conversationId) {
         return;
       }
 
-      handlersRef.current?.onNewMessage?.(
-        message,
-      );
+      handlersRef.current?.onNewMessage?.(message);
     };
 
-    const handleMessageRead = (
-      data: MessageReadData,
-    ) => {
-      console.log(
-        "👀 message:read:update received:",
-        data,
-      );
+    const handleMessageRead = (data: MessageReadData) => {
+      console.log("👀 message:read:update received:", data);
 
-      if (
-        data.conversationId !==
-        conversationId
-      ) {
+      if (data.conversationId !== conversationId) {
         return;
       }
 
-      handlersRef.current?.onMessageRead?.(
-        data,
-      );
+      handlersRef.current?.onMessageRead?.(data);
     };
 
-    const handleMessageUpdated = (
-      message: Message,
-    ) => {
-      console.log(
-        "✏️ message:updated received:",
-        message,
-      );
+    const handleMessageUpdated = (message: Message) => {
+      console.log("✏️ message:updated received:", message);
 
-      if (
-        message.conversationId !==
-        conversationId
-      ) {
+      if (message.conversationId !== conversationId) {
         return;
       }
 
-      handlersRef.current?.onMessageUpdated?.(
-        message,
-      );
+      handlersRef.current?.onMessageUpdated?.(message);
     };
 
-    const handleMessageDeleted = (
-      data: unknown,
-    ) => {
-      console.log(
-        "🗑️ message:deleted received:",
-        data,
-      );
+    const handleMessageDeleted = (data: unknown) => {
+      console.log("🗑️ message:deleted received:", data);
 
-      handlersRef.current?.onMessageDeleted?.(
-        data,
-      );
+      handlersRef.current?.onMessageDeleted?.(data);
     };
 
-    socket.on(
-      "message:new",
-      handleNewMessage,
-    );
+    socket.on("message:new", handleNewMessage);
 
-    socket.on(
-      "message:read:update",
-      handleMessageRead,
-    );
+    socket.on("message:read:update", handleMessageRead);
 
-    socket.on(
-      "message:updated",
-      handleMessageUpdated,
-    );
+    socket.on("message:updated", handleMessageUpdated);
 
-    socket.on(
-      "message:deleted",
-      handleMessageDeleted,
-    );
+    socket.on("message:deleted", handleMessageDeleted);
 
     return () => {
-      socket.off(
-        "message:new",
-        handleNewMessage,
-      );
+      socket.off("message:new", handleNewMessage);
 
-      socket.off(
-        "message:read:update",
-        handleMessageRead,
-      );
+      socket.off("message:read:update", handleMessageRead);
 
-      socket.off(
-        "message:updated",
-        handleMessageUpdated,
-      );
+      socket.off("message:updated", handleMessageUpdated);
 
-      socket.off(
-        "message:deleted",
-        handleMessageDeleted,
-      );
+      socket.off("message:deleted", handleMessageDeleted);
     };
-  }, [
-    socket,
-    connected,
-    conversationId,
-  ]);
+  }, [socket, connected, conversationId]);
 
   return {
     connected,

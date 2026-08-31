@@ -1,82 +1,92 @@
 "use client";
 
-import {
-  useEffect,
-  useEffectEvent,
-} from "react";
+import { useEffect, useEffectEvent } from "react";
 
 import { useSocket } from "@/providers/SocketProvider";
 
 import type { Conversation } from "@/types/conversation";
 
 interface ConversationSocketHandlers {
-  onNew?: (
-    conversation: Conversation,
-  ) => void;
+  onNew?: (conversation: Conversation) => void;
 
-  onUpdated?: (
-    conversation: Conversation,
-  ) => void;
+  onUpdated?: (conversation: Conversation) => void;
 
-  onDeleted?: (
-    data: unknown,
-  ) => void;
+  onDeleted?: (data: unknown) => void;
 
-  onMemberAdded?: (
-    data: unknown,
-  ) => void;
+  onMemberAdded?: (data: unknown) => void;
 
-  onMemberRemoved?: (
-    data: unknown,
-  ) => void;
+  onMemberRemoved?: (data: unknown) => void;
 
-  onLeft?: (
-    data: unknown,
-  ) => void;
+  onLeft?: (data: unknown) => void;
 }
 
 export function useConversationSocket(
   handlers: ConversationSocketHandlers,
 ) {
-  const {
-    socket,
-    connected,
-  } = useSocket();
+  const { socket, connected } = useSocket();
 
   const onNew = useEffectEvent(
     (conversation: Conversation) => {
+      console.log(
+        "📥 conversation:new",
+        conversation,
+      );
+
       handlers.onNew?.(conversation);
     },
   );
 
   const onUpdated = useEffectEvent(
     (conversation: Conversation) => {
+      console.log(
+        "📥 conversation:updated",
+        conversation,
+      );
+
       handlers.onUpdated?.(conversation);
     },
   );
 
   const onDeleted = useEffectEvent(
     (data: unknown) => {
+      console.log(
+        "📥 conversation:deleted",
+        data,
+      );
+
       handlers.onDeleted?.(data);
     },
   );
 
-  const onMemberAdded =
-    useEffectEvent(
-      (data: unknown) => {
-        handlers.onMemberAdded?.(data);
-      },
-    );
+  const onMemberAdded = useEffectEvent(
+    (data: unknown) => {
+      console.log(
+        "📥 conversation:member:added",
+        data,
+      );
 
-  const onMemberRemoved =
-    useEffectEvent(
-      (data: unknown) => {
-        handlers.onMemberRemoved?.(data);
-      },
-    );
+      handlers.onMemberAdded?.(data);
+    },
+  );
+
+  const onMemberRemoved = useEffectEvent(
+    (data: unknown) => {
+      console.log(
+        "📥 conversation:member:removed",
+        data,
+      );
+
+      handlers.onMemberRemoved?.(data);
+    },
+  );
 
   const onLeft = useEffectEvent(
     (data: unknown) => {
+      console.log(
+        "📥 conversation:left",
+        data,
+      );
+
       handlers.onLeft?.(data);
     },
   );
@@ -86,65 +96,105 @@ export function useConversationSocket(
       return;
     }
 
+    console.log(
+      "🔌 Registering conversation socket listeners",
+    );
+
+    const handleNew = (
+      conversation: Conversation,
+    ) => {
+      onNew(conversation);
+    };
+
+    const handleUpdated = (
+      conversation: Conversation,
+    ) => {
+      onUpdated(conversation);
+    };
+
+    const handleDeleted = (data: unknown) => {
+      onDeleted(data);
+    };
+
+    const handleMemberAdded = (
+      data: unknown,
+    ) => {
+      onMemberAdded(data);
+    };
+
+    const handleMemberRemoved = (
+      data: unknown,
+    ) => {
+      onMemberRemoved(data);
+    };
+
+    const handleLeft = (data: unknown) => {
+      onLeft(data);
+    };
+
     socket.on(
       "conversation:new",
-      onNew,
+      handleNew,
     );
 
     socket.on(
       "conversation:updated",
-      onUpdated,
+      handleUpdated,
     );
 
     socket.on(
       "conversation:deleted",
-      onDeleted,
+      handleDeleted,
     );
 
     socket.on(
       "conversation:member:added",
-      onMemberAdded,
+      handleMemberAdded,
     );
 
     socket.on(
       "conversation:member:removed",
-      onMemberRemoved,
+      handleMemberRemoved,
     );
 
     socket.on(
       "conversation:left",
-      onLeft,
+      handleLeft,
     );
 
     return () => {
+      console.log(
+        "🔌 Removing conversation socket listeners",
+      );
+
       socket.off(
         "conversation:new",
-        onNew,
+        handleNew,
       );
 
       socket.off(
         "conversation:updated",
-        onUpdated,
+        handleUpdated,
       );
 
       socket.off(
         "conversation:deleted",
-        onDeleted,
+        handleDeleted,
       );
 
       socket.off(
         "conversation:member:added",
-        onMemberAdded,
+        handleMemberAdded,
       );
 
       socket.off(
         "conversation:member:removed",
-        onMemberRemoved,
+        handleMemberRemoved,
       );
 
       socket.off(
         "conversation:left",
-        onLeft,
+        handleLeft,
       );
     };
   }, [

@@ -39,9 +39,10 @@ export default function LoginPage() {
             });
 
             router.replace("/chat");
-        } catch (error: any) {
+        } catch (error) {
+            const err = error as Error;
             setError(
-                error?.response?.data?.message ??
+                err.message ||
                 "Invalid email or password",
             );
         } finally {

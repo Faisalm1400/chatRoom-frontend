@@ -46,12 +46,12 @@ export function useConversationRoom(
 
     return () => {
       console.log(
-        "➡️ Leaving conversation:",
+        "➡️ Leaving socket room:",
         conversationId,
       );
 
       socket.emit(
-        "conversation:leave",
+        "conversation:room:leave",
         {
           conversationId,
         },

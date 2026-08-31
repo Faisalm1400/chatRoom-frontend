@@ -1,6 +1,4 @@
-export type ConversationType =
-  | "DIRECT"
-  | "GROUP";
+export type ConversationType = "DIRECT" | "GROUP";
 
 export interface ConversationMember {
   id: string;
@@ -35,4 +33,5 @@ export interface Conversation {
     createdAt: string;
     senderId: string;
   } | null;
+  unreadCount?: number;
 }

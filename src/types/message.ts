@@ -38,6 +38,7 @@ export interface Conversation {
   updatedAt?: string;
   members?: ConversationMember[];
   messages?: Message[];
+  unreadCount?: number;
 }
 
 export interface SocketResponse<T = unknown> {
