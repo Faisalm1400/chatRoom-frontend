@@ -4,7 +4,9 @@ import { useState } from "react";
 
 import { ConversationList } from "@/components/chat/ConversationList";
 import { NewConversationDialog } from "@/components/chat/NewConversationDialog";
-import { Conversation } from "@/types/conversation";
+import { useConversations } from "@/hooks/useConversations";
+import type { Conversation } from "@/types/conversation";
+import { FriendRequestNotification } from "./FriendRequestNotification";
 
 interface ConversationSidebarProps {
   selectedConversationId: string | null;
@@ -12,6 +14,9 @@ interface ConversationSidebarProps {
   currentUserId: string;
   onCreateConversation: (
     userId: string,
+    addConversation: (
+      conversation: Conversation,
+    ) => void,
   ) => Promise<void>;
 }
 
@@ -21,17 +26,26 @@ export function ConversationSidebar({
   currentUserId,
   onCreateConversation,
 }: ConversationSidebarProps) {
-  const [dialogOpen, setDialogOpen] =
-    useState(false);
+  const [dialogOpen, setDialogOpen] = useState(false);
 
-  const [creating, setCreating] =
-    useState(false);
+  const [creating, setCreating] = useState(false);
+
+  const {
+    conversations,
+    loading,
+    error,
+    markConversationAsRead,
+    addConversation,
+  } = useConversations(selectedConversationId);
 
   const handleCreate = async (userId: string) => {
     try {
       setCreating(true);
 
-      await onCreateConversation(userId);
+      await onCreateConversation(
+        userId,
+        addConversation,
+      );
 
       setDialogOpen(false);
     } finally {
@@ -57,12 +71,20 @@ export function ConversationSidebar({
           </button>
         </div>
 
+        <FriendRequestNotification />
+
         <div className="min-h-0 flex-1 overflow-y-auto">
           <ConversationList
+            conversations={conversations}
+            loading={loading}
+            error={error}
             selectedConversationId={
               selectedConversationId
             }
             onSelect={onSelect}
+            markConversationAsRead={
+              markConversationAsRead
+            }
           />
         </div>
       </aside>

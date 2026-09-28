@@ -92,11 +92,18 @@ export function ChatPage() {
      */
     const handleCreateConversation = async (
         userId: string,
+        addConversation: (
+            conversation: Conversation,
+        ) => void,
     ) => {
         try {
             const conversation =
                 await createDirectConversation(userId);
 
+            // Immediately add it to the conversation list
+            addConversation(conversation);
+
+            // Open the conversation
             setSelectedConversation(conversation);
         } catch (error) {
             console.error(

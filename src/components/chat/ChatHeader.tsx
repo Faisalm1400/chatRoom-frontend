@@ -76,12 +76,12 @@ export function ChatHeader({
       {/* Logo */}
       <div className="flex items-center gap-3">
         <div className="flex size-9 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
-          OT
+          CR
         </div>
 
         <div>
           <h1 className="text-lg font-semibold">
-            OT Chat
+            Chat Room
           </h1>
 
           <p className="text-xs text-muted-foreground">

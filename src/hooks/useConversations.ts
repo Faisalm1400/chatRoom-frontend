@@ -78,10 +78,7 @@ export function useConversations(selectedConversationId: string | null) {
     }
   }, []);
 
-  /**
-   * New conversation
-   */
-  const handleNew = useCallback((conversation: Conversation) => {
+  const addConversation = useCallback((conversation: Conversation) => {
     setConversations((current) => {
       const exists = current.some((item) => item.id === conversation.id);
 
@@ -92,6 +89,13 @@ export function useConversations(selectedConversationId: string | null) {
       return [conversation, ...current];
     });
   }, []);
+
+  const handleNew = useCallback(
+    (conversation: Conversation) => {
+      addConversation(conversation);
+    },
+    [addConversation],
+  );
 
   const handleNewMessage = useCallback(
     (message: Message) => {
@@ -186,7 +190,6 @@ export function useConversations(selectedConversationId: string | null) {
     );
   }, []);
 
-
   /**
    * Member added
    *
@@ -248,5 +251,6 @@ export function useConversations(selectedConversationId: string | null) {
     error,
     reload,
     markConversationAsRead,
+    addConversation,
   };
 }

@@ -1,3 +1,5 @@
+import type { UserFriendshipStatus } from "./friendship";
+
 export interface UserProfile {
   id: string;
   userId: string;
@@ -12,6 +14,8 @@ export interface User {
   username: string;
   email: string;
   profile: UserProfile;
+
+  friendshipStatus?: UserFriendshipStatus;
 }
 
 export interface LoginInput {

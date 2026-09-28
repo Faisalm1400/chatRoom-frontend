@@ -1,30 +1,34 @@
 "use client";
 
 import { ConversationItem } from "./ConversationItem";
-import { useConversations } from "@/hooks/useConversations";
 import type { Conversation } from "@/types/conversation";
 
 interface ConversationListProps {
+  conversations: Conversation[];
+  loading: boolean;
+  error: string | null;
   selectedConversationId: string | null;
   onSelect: (conversation: Conversation) => void;
+  markConversationAsRead: (
+    conversationId: string,
+  ) => void;
 }
 
 export function ConversationList({
+  conversations,
+  loading,
+  error,
   selectedConversationId,
   onSelect,
+  markConversationAsRead,
 }: ConversationListProps) {
-  const {
-    conversations,
-    loading,
-    error,
-    markConversationAsRead,
-  } = useConversations(selectedConversationId);
-
-  const handleSelect = (conversation: Conversation) => {
-    // Immediately remove unread styling from the UI
+  const handleSelect = (
+    conversation: Conversation,
+  ) => {
+    // Immediately remove unread styling
     markConversationAsRead(conversation.id);
 
-    // Pass the complete conversation to the parent
+    // Pass conversation to parent
     onSelect(conversation);
   };
 
