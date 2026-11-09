@@ -3,6 +3,8 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/providers/AuthProvider";
 import { SocketProvider } from "@/providers/SocketProvider";
+import { CallProvider } from "@/providers/CallProvider";
+import { GlobalCallUI } from "@/components/call/GlobalCallUI";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -28,7 +30,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         <AuthProvider>
           <SocketProvider>
-            {children}
+            <CallProvider>
+              {children}
+               <GlobalCallUI />
+            </CallProvider>
           </SocketProvider>
         </AuthProvider>
       </body>

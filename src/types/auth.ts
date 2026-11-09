@@ -14,7 +14,7 @@ export interface User {
   username: string;
   email: string;
   profile: UserProfile;
-
+  friendshipId?: string;
   friendshipStatus?: UserFriendshipStatus;
 }
 

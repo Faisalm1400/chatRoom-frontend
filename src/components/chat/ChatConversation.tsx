@@ -5,12 +5,14 @@ import { useEffect, useRef, useState } from "react";
 
 import { MessageItem } from "@/components/chat/MessageItem";
 import { useChat } from "@/hooks/useChat";
+import { useCall } from "@/providers/CallProvider";
 import type { User } from "@/types/auth";
 import { MessageInput } from "./MessageInput";
 
 interface ChatWindowProps {
     conversationId: string;
     conversationName: string;
+    receiverId: string;
     user: User;
 }
 
@@ -19,6 +21,7 @@ const BOTTOM_THRESHOLD = 100;
 export function ChatConversation({
     conversationId,
     conversationName,
+    receiverId,
     user,
 }: ChatWindowProps) {
     const {
@@ -29,6 +32,12 @@ export function ChatConversation({
         send,
         markSeen,
     } = useChat(conversationId);
+
+    const {
+        initiateCall,
+        isConnecting,
+        error: callError,
+    } = useCall();
 
     const messagesContainerRef =
         useRef<HTMLDivElement | null>(null);
@@ -46,9 +55,7 @@ export function ChatConversation({
     const checkIfAtBottom = () => {
         const container = messagesContainerRef.current;
 
-        if (!container) {
-            return;
-        }
+        if (!container) return;
 
         const distanceFromBottom =
             container.scrollHeight -
@@ -60,10 +67,6 @@ export function ChatConversation({
 
         isAtBottomRef.current = atBottom;
 
-        /**
-         * If the user manually scrolls back to the bottom,
-         * clear the new-message indicator.
-         */
         if (atBottom) {
             setNewMessageCount(0);
         }
@@ -75,9 +78,7 @@ export function ChatConversation({
     useEffect(() => {
         const container = messagesContainerRef.current;
 
-        if (!container) {
-            return;
-        }
+        if (!container) return;
 
         container.addEventListener(
             "scroll",
@@ -105,8 +106,6 @@ export function ChatConversation({
 
         /**
          * Initial message load.
-         *
-         * Start at the bottom of the conversation.
          */
         if (isInitialLoadRef.current) {
             container.scrollTop = container.scrollHeight;
@@ -127,17 +126,10 @@ export function ChatConversation({
         previousMessageCountRef.current =
             messages.length;
 
-        /**
-         * Nothing new was added.
-         */
-        if (newMessages <= 0) {
-            return;
-        }
+        if (newMessages <= 0) return;
 
         /**
          * User is already at the bottom.
-         *
-         * Keep them at the newest message.
          */
         if (isAtBottomRef.current) {
             container.scrollTo({
@@ -150,8 +142,6 @@ export function ChatConversation({
 
         /**
          * User is reading older messages.
-         *
-         * Don't move their scroll position.
          */
         setNewMessageCount(
             (count) => count + newMessages,
@@ -164,9 +154,7 @@ export function ChatConversation({
     const scrollToBottom = () => {
         const container = messagesContainerRef.current;
 
-        if (!container) {
-            return;
-        }
+        if (!container) return;
 
         container.scrollTo({
             top: container.scrollHeight,
@@ -177,9 +165,31 @@ export function ChatConversation({
         setNewMessageCount(0);
     };
 
+    /**
+     * Start audio call.
+     */
+    const handleAudioCall = () => {
+        initiateCall(
+            conversationId,
+            receiverId,
+            "AUDIO",
+        );
+    };
+
+    /**
+     * Start video call.
+     */
+    const handleVideoCall = () => {
+        initiateCall(
+            conversationId,
+            receiverId,
+            "VIDEO",
+        );
+    };
+
     return (
         <section className="relative flex min-w-0 flex-1 flex-col">
-            <header className="flex h-16 items-center border-b px-6">
+            <header className="flex h-16 items-center justify-between border-b px-6">
                 <div>
                     <h2 className="font-semibold capitalize">
                         {conversationName}
@@ -191,8 +201,77 @@ export function ChatConversation({
                             : "Connecting..."}
                     </p>
                 </div>
+
+                <div className="flex items-center gap-2">
+                    {/* Audio Call */}
+                    <button
+                        type="button"
+                        onClick={handleAudioCall}
+                        disabled={!connected || isConnecting}
+                        title="Start audio call"
+                        className="flex size-10 items-center justify-center rounded-full transition hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="20"
+                            height="20"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                        >
+                            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.84.58 2.8.7a2 2 0 0 1 1.73 2.03z" />
+                        </svg>
+                    </button>
+
+                    {/* Video Call */}
+                    <button
+                        type="button"
+                        onClick={handleVideoCall}
+                        disabled={!connected || isConnecting}
+                        title="Start video call"
+                        className="flex size-10 items-center justify-center rounded-full transition hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="20"
+                            height="20"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                        >
+                            <rect
+                                x="3"
+                                y="7"
+                                width="13"
+                                height="10"
+                                rx="2"
+                            />
+                            <path d="m16 10 5-3v10l-5-3" />
+                        </svg>
+                    </button>
+                </div>
             </header>
 
+            {/* Call status */}
+            {isConnecting && (
+                <div className="border-b p-3 text-center text-sm">
+                    Connecting to {conversationName}...
+                </div>
+            )}
+
+            {callError && (
+                <div className="border-b p-3 text-center text-sm text-destructive">
+                    {callError}
+                </div>
+            )}
+
+            {/* Messages */}
             <div className="relative min-h-0 flex-1">
                 <div
                     ref={messagesContainerRef}
@@ -222,6 +301,7 @@ export function ChatConversation({
                     </div>
                 </div>
 
+                {/* New messages indicator */}
                 {newMessageCount > 0 && (
                     <button
                         type="button"
@@ -235,6 +315,7 @@ export function ChatConversation({
                 )}
             </div>
 
+            {/* Message input */}
             <MessageInput
                 connected={connected}
                 onSend={send}

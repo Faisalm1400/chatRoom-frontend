@@ -32,6 +32,7 @@ export function ChatWindow({
       key={conversation.id}
       conversationId={conversation.id}
       conversationName={conversationName}
+      receiverId={otherMember?.userId ?? ""}
       user={user}
     />
   );
